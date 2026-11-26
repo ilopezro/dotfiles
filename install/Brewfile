@@ -6,7 +6,6 @@ brew "gh"
 brew "golangci-lint"
 brew "magic-wormhole"
 brew "mas"
-brew "porter-dev/porter/porter"
+brew "porter-dev/porter/porter", trusted: true
 brew "stow"
-brew "tailscale"
 brew "vhs"
