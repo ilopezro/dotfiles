@@ -135,7 +135,8 @@ BOLD_CYAN='\033[1;36m'
 DIM='\033[2m'
 if [ -n "$toplevel" ]; then
   branch=$(git -C "$dir" --no-optional-locks branch --show-current 2>/dev/null)
-  [ -z "$branch" ] && branch=$(git -C "$dir" --no-optional-locks rev-parse --short HEAD 2>/dev/null)
+  hash=$(git -C "$dir" --no-optional-locks rev-parse --short HEAD 2>/dev/null)
+  [ -z "$branch" ] && branch="$hash"
 
   # Mid-rebase HEAD is detached; name the branch being rebased and the step instead
   state=""
@@ -159,8 +160,15 @@ if [ -n "$toplevel" ]; then
     [ "$behind" -gt 0 ] && state="${state} ${RED}↓${behind}${RESET}"
   fi
 
-  printf "\n${GREEN}➜${RESET}  ${BOLD_CYAN}%s${RESET}${DIM}%s${RESET}%s  ${BLUE}|${RESET}  ${MAGENTA}⎇ %s${RESET}%b" \
-    "$name" "$rel" "$label_pad" "$branch" "$state"
+  # Skip the hash when it is already standing in for the branch name (detached HEAD)
+  hash_info=""
+  [ -n "$hash" ] && [ "$hash" != "$branch" ] && hash_info=" ${DIM}@${hash}${RESET}"
+  upstream=$(git -C "$dir" --no-optional-locks rev-parse --abbrev-ref '@{upstream}' 2>/dev/null)
+  upstream_hash=$(git -C "$dir" --no-optional-locks rev-parse --short '@{upstream}' 2>/dev/null)
+  [ -n "$upstream_hash" ] && [ "$upstream_hash" != "$hash" ] && hash_info="${hash_info} ${DIM}${upstream}@${upstream_hash}${RESET}"
+
+  printf "\n${GREEN}➜${RESET}  ${BOLD_CYAN}%s${RESET}${DIM}%s${RESET}%s  ${BLUE}|${RESET}  ${MAGENTA}⎇ %s${RESET}%b%b" \
+    "$name" "$rel" "$label_pad" "$branch" "$hash_info" "$state"
 else
   printf "\n${GREEN}➜${RESET}  ${BOLD_CYAN}%s${RESET}" "$name"
 fi
