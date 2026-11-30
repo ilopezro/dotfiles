@@ -147,7 +147,7 @@ bun test          # Unit tests (manifest parsing, cask artifacts, defaults, bran
 bun run typecheck # tsc --noEmit
 ```
 
-Biome enforces the `@/` import alias and flags un-awaited promises. A pre-commit hook runs `bun run check` whenever a commit touches `src/` or the TypeScript config. It is enabled automatically whenever `dot` is built, and `dot health` flags it if it is off.
+Biome enforces the `@/` import alias and flags un-awaited promises. A pre-commit hook runs `bun run check` whenever a commit touches `src/`, `install/`, or the TypeScript config. One of its tests requires every `install/*file` to be in alphabetical order, so add new entries in sorted position. It is enabled automatically whenever `dot` is built, and `dot health` flags it if it is off.
 
 ### Makefile targets
 
