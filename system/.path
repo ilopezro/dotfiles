@@ -1,8 +1,15 @@
 export PATH="$HOME/dotfiles/bin:$PATH"
-eval "$(/opt/homebrew/bin/brew shellenv)"
+
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [ -x /usr/local/bin/brew ]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+fi
+
 export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
-export PATH="/usr/local/opt/openssl@3/bin:$PATH"
+[ -n "${HOMEBREW_PREFIX:-}" ] && [ -d "$HOMEBREW_PREFIX/opt/openssl@3/bin" ] && export PATH="$HOMEBREW_PREFIX/opt/openssl@3/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
+[ -d "$HOME/.codeium/windsurf/bin" ] && export PATH="$HOME/.codeium/windsurf/bin:$PATH"
 
 # Nix
 if [ -e '/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh' ]; then

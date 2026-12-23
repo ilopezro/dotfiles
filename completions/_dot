@@ -3,8 +3,8 @@
 _dot() {
   local -a commands subcommands
   commands=(
-    'install:Install packages, login items, macOS defaults, MCP servers, and Claude Code plugins (initial setup)'
-    'update:Update dotfiles (and rebuild dot), Homebrew packages, Oh My Zsh, VS Code extensions, npm tools, and Claude Code plugins'
+    'install:Install packages, VS Code extensions, login items, macOS defaults, and Claude Code MCP servers, plugins, and skills (initial setup)'
+    'update:Update dotfiles (rebuild dot and re-link), Homebrew, App Store apps, Oh My Zsh, VS Code extensions, npm tools, and Claude Code plugins and skills'
     'health:Check symlinks, commit signing, required tools, cask apps, macOS defaults, login items, Claude Code, and asdf runtimes'
     'casks:Verify, repair, or prune Homebrew cask apps'
     'branches:Tidy local git branches, keeping the ones .branchkeep protects'

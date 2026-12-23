@@ -4,6 +4,7 @@ brew "awscli"
 brew "bun"
 brew "gh"
 brew "golangci-lint"
+brew "jq"
 brew "magic-wormhole"
 brew "mas"
 brew "porter-dev/porter/porter", trusted: true

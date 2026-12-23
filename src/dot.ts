@@ -32,14 +32,14 @@ const program = new Command("dot")
 program
   .command("install")
   .description(
-    "Install packages from Brewfile, Caskfile, Masfile, and Npmfile, login items from Loginfile, macOS defaults from Defaultsfile, MCP servers from Mcpfile, and Claude Code plugins from Pluginfile (initial setup)",
+    "Install packages from Brewfile, Caskfile, Masfile, Npmfile, and Codefile, login items, macOS defaults, and Claude Code MCP servers, plugins, and skills (initial setup)",
   )
   .action(install);
 
 program
   .command("update")
   .description(
-    "Update dotfiles (and rebuild dot), Homebrew packages, Oh My Zsh, VS Code extensions, npm tools, and Claude Code plugins",
+    "Update dotfiles (rebuild dot and re-link), Homebrew packages, Mac App Store apps, Oh My Zsh, VS Code extensions, npm tools, and Claude Code plugins and skills",
   )
   .action(update);
 

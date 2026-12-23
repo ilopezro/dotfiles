@@ -98,8 +98,8 @@ dot update
 ### `dot` CLI
 
 ```sh
-dot install   # Install packages from Brewfile, Caskfile, Masfile, and Npmfile, login items, macOS defaults, MCP servers from Mcpfile, and plugins from Pluginfile (initial setup)
-dot update    # Update dotfiles (and rebuild dot), Homebrew packages, Oh My Zsh, VS Code extensions, npm tools, and Claude Code plugins
+dot install   # Install packages, VS Code extensions, login items, macOS defaults, and Claude Code MCP servers, plugins, and skills (initial setup)
+dot update    # Update dotfiles (rebuild dot and re-link), Homebrew, App Store apps, Oh My Zsh, VS Code extensions, npm tools, and Claude Code plugins and skills
 dot health    # Check symlinks, commit signing, required tools, cask apps, macOS defaults, login items, Claude Code plugins (and unused ones), Claude Code skills, and asdf runtimes (--fix runs the fixes)
 dot casks     # check | repair | extras | prune [--all]: verify cask apps are really on disk, fix broken ones, or handle casks not in Caskfile
 dot plugins   # prune [--all]: uninstall Claude Code plugins that are not in Pluginfile or enabled in claude/settings.json

@@ -93,8 +93,9 @@ cask-apps: brew sudo dot-bin
 	brew bundle --file=$(DOTFILES_DIR)install/Caskfile || true
 	dot casks repair
 
-mas-apps: brew-packages
-	@$(COLORS) while IFS='|' read -r name id || [ -n "$$name" ]; do \
+mas-apps: brew
+	@$(COLORS) if ! command -v mas >/dev/null 2>&1; then info "Installing mas..."; brew install mas; fi; \
+	while IFS='|' read -r name id || [ -n "$$name" ]; do \
 		[ -z "$$name" ] && continue; \
 		info "Installing $$name..."; \
 		mas install "$$id" || true; \
@@ -108,17 +109,17 @@ safe-chain:
 		note "safe-chain already installed."; \
 	fi
 
-ASDF_PLUGINS := nodejs python golang ruby air
-
 asdf-plugins:
 	@$(COLORS) installed="$$(asdf plugin list 2>/dev/null)"; \
-	for plugin in $(ASDF_PLUGINS); do \
+	while read -r plugin _ || [ -n "$$plugin" ]; do \
+		[ -z "$$plugin" ] && continue; \
+		case "$$plugin" in \#*) continue;; esac; \
 		if printf '%s\n' "$$installed" | grep -qx "$$plugin"; then \
 			note "asdf plugin already added: $$plugin"; \
 		else \
 			asdf plugin add "$$plugin"; \
 		fi; \
-	done
+	done < $(DOTFILES_DIR)runcom/.tool-versions
 	@asdf install
 	@asdf reshim
 
@@ -156,7 +157,10 @@ oh-my-zsh:
 link: stow-runcom stow-config link-vscode link-claude
 
 stow-runcom:
-	@$(COLORS) for file in .zshrc .tool-versions .asdfrc .branchkeep; do \
+	@$(COLORS) for src in $(DOTFILES_DIR)runcom/.*; do \
+		file="$$(basename "$$src")"; \
+		[ "$$file" = "." ] || [ "$$file" = ".." ] && continue; \
+		[ -e "$$src" ] || continue; \
 		target="$(HOME)/$$file"; \
 		if [ -e "$$target" ] && [ ! -L "$$target" ]; then \
 			backup="$$target.bak.$$(date +%Y%m%d%H%M%S)"; \
