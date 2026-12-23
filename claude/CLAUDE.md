@@ -4,10 +4,11 @@
 
 - Branch names must use the prefix `ilopezro/` (e.g. `ilopezro/fix-login-bug`)
 - Do not push to remote unless explicitly asked
+- Commit subject lines are at most 50 characters, including the type prefix
 
 ## Pull requests
 
-When opening a PR, always open it in draft mode. The PR title must follow the conventional commit format (e.g. `feat: add login flow`, `fix: handle null user`). Before creating it, ask if there is a ticket number — if not, omit the Ticket section. Check for a PR template in the repo (look for common variations: `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/PULL_REQUEST_TEMPLATE/*.md`, `pull_request_template.md`, `PULL_REQUEST_TEMPLATE.md`) and use it. If none exists, use this structure:
+When opening a PR, always open it in draft mode. The PR title must follow the conventional commit format (e.g. `feat: add login flow`, `fix: handle null user`). Take the ticket number from the branch name or the request; if neither has one, omit the Ticket section without asking. Check for a PR template in the repo (look for common variations: `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/PULL_REQUEST_TEMPLATE/*.md`, `pull_request_template.md`, `PULL_REQUEST_TEMPLATE.md`) and use it. If none exists, use this structure:
 
 ```markdown
 ## Summary
