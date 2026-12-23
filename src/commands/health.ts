@@ -1,13 +1,13 @@
 import { existsSync, lstatSync, readdirSync, statSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
-import * as casks from "@/commands/casks.ts";
-import * as defaults from "@/commands/defaults.ts";
-import { reportExtras as reportExtraPlugins } from "@/commands/plugins.ts";
-import { error, fail, info, note, pass, print, section, step, success } from "@/lib/colors.ts";
-import { parseToolVersions, readFields, readLines, readText } from "@/lib/manifest.ts";
-import { DOTFILES_DIR, expandHome, HOME, installFile } from "@/lib/paths.ts";
-import { capture, has, lines, make, run, succeeds } from "@/lib/proc.ts";
-import { spin } from "@/lib/spinner.ts";
+import * as casks from "@/commands/casks";
+import * as defaults from "@/commands/defaults";
+import { reportExtras as reportExtraPlugins } from "@/commands/plugins";
+import { error, fail, info, note, pass, print, section, step, success } from "@/lib/colors";
+import { parseToolVersions, readFields, readLines, readText } from "@/lib/manifest";
+import { DOTFILES_DIR, expandHome, HOME, installFile } from "@/lib/paths";
+import { capture, has, lines, make, run, succeeds } from "@/lib/proc";
+import { spin } from "@/lib/spinner";
 
 const isLink = (path: string) => {
   try {

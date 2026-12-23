@@ -1,12 +1,12 @@
 // Finds Claude Code plugins that are installed but no longer wanted. Installing only
 // ever adds, so dropping a plugin from Pluginfile or the settings leaves it on disk.
 import { join } from "node:path";
-import { error, fail, note, pass, print, STDERR, section, step, success, warn } from "@/lib/colors.ts";
-import { readFields, readText } from "@/lib/manifest.ts";
-import { DOTFILES_DIR, installFile } from "@/lib/paths.ts";
-import { capture, run } from "@/lib/proc.ts";
-import { confirm } from "@/lib/prompt.ts";
-import { spin } from "@/lib/spinner.ts";
+import { error, fail, note, pass, print, STDERR, section, step, success, warn } from "@/lib/colors";
+import { readFields, readText } from "@/lib/manifest";
+import { DOTFILES_DIR, installFile } from "@/lib/paths";
+import { capture, run } from "@/lib/proc";
+import { confirm } from "@/lib/prompt";
+import { spin } from "@/lib/spinner";
 
 export type Plugin = { id: string; scope: string; enabled: boolean };
 type Settings = { enabledPlugins?: Record<string, unknown>; extraKnownMarketplaces?: Record<string, unknown> };

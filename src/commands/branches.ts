@@ -4,12 +4,12 @@
 // files are globally git-ignored and never leave the machine.
 import { existsSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import { error, fail, info, note, pass, print, STDERR, section, success, warn } from "@/lib/colors.ts";
-import { readText } from "@/lib/manifest.ts";
-import { HOME } from "@/lib/paths.ts";
-import { capture, has, lines, run, succeeds } from "@/lib/proc.ts";
-import { confirm } from "@/lib/prompt.ts";
-import { spin } from "@/lib/spinner.ts";
+import { error, fail, info, note, pass, print, STDERR, section, success, warn } from "@/lib/colors";
+import { readText } from "@/lib/manifest";
+import { HOME } from "@/lib/paths";
+import { capture, has, lines, run, succeeds } from "@/lib/proc";
+import { confirm } from "@/lib/prompt";
+import { spin } from "@/lib/spinner";
 
 const KEEPFILE = ".branchkeep";
 

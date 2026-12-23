@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { parseCaskfile, parseFields, parseLines, parseToolVersions, readLines } from "@/lib/manifest.ts";
-import { installFile } from "@/lib/paths.ts";
+import { parseCaskfile, parseFields, parseLines, parseToolVersions, readLines } from "@/lib/manifest";
+import { installFile } from "@/lib/paths";
 
 test("keeps the last entry without a trailing newline and skips blank lines", () => {
   expect(parseLines("a\n\nb\r\n  \nc")).toEqual(["a", "b", "c"]);

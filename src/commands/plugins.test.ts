@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { findExtras, findUnusedMarkets } from "@/commands/plugins.ts";
+import { findExtras, findUnusedMarkets } from "@/commands/plugins";
 
 const plugin = (id: string, enabled = false, scope = "user") => ({ id, scope, enabled });
 

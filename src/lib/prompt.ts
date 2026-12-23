@@ -1,4 +1,4 @@
-import { C } from "@/lib/colors.ts";
+import { C } from "@/lib/colors";
 
 export function confirm(question: string) {
   const answer = prompt(`${C.bold}${question}${C.reset} [y/N]`) ?? "";

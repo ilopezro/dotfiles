@@ -1,12 +1,12 @@
 // install, update, clean, and edit: the commands that change the machine.
 
-import * as casks from "@/commands/casks.ts";
-import * as defaults from "@/commands/defaults.ts";
-import { fail, note, pass, step, success, warn } from "@/lib/colors.ts";
-import { readFields, readLines } from "@/lib/manifest.ts";
-import { DOTFILES_DIR, HOME, installFile } from "@/lib/paths.ts";
-import { has, make, run, succeeds } from "@/lib/proc.ts";
-import { spin } from "@/lib/spinner.ts";
+import * as casks from "@/commands/casks";
+import * as defaults from "@/commands/defaults";
+import { fail, note, pass, step, success, warn } from "@/lib/colors";
+import { readFields, readLines } from "@/lib/manifest";
+import { DOTFILES_DIR, HOME, installFile } from "@/lib/paths";
+import { has, make, run, succeeds } from "@/lib/proc";
+import { spin } from "@/lib/spinner";
 
 // For per-item updates that need no terminal: a spinner while each runs, then one
 // line per item instead of the tool's own chatter.

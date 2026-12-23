@@ -2,7 +2,7 @@
 // otherwise sit frozen. Never wrap `run()` with it — streamed child output and sudo
 // prompts share the line and would be garbled or hidden.
 import { writeSync } from "node:fs";
-import { C, STDERR } from "@/lib/colors.ts";
+import { C, STDERR } from "@/lib/colors";
 
 const FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 const CLEAR_LINE = "\r\x1b[2K";

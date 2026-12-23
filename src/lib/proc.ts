@@ -1,5 +1,5 @@
-import { print, STDERR } from "@/lib/colors.ts";
-import { DOTFILES_DIR } from "@/lib/paths.ts";
+import { print, STDERR } from "@/lib/colors";
+import { DOTFILES_DIR } from "@/lib/paths";
 
 type RunOptions = { cwd?: string; quietErrors?: boolean };
 

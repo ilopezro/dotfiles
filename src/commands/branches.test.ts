@@ -7,7 +7,7 @@ import {
   matches,
   parseKeepfile,
   parseWorktrees,
-} from "@/commands/branches.ts";
+} from "@/commands/branches";
 
 const branch = (over: Partial<Branch>): Branch => ({
   name: "me/feature",
