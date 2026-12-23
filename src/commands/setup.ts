@@ -54,70 +54,98 @@ export async function install() {
 }
 
 export async function update() {
-  step("[1/8] Updating dotfiles...");
-  const clean =
-    (await succeeds(["git", "-C", DOTFILES_DIR, "diff", "--quiet"])) &&
-    (await succeeds(["git", "-C", DOTFILES_DIR, "diff", "--cached", "--quiet"]));
-  if (clean) {
-    await run(["git", "-C", DOTFILES_DIR, "pull"]);
-    // Rebuilds only when src/ changed. The rest of this run still uses the binary
-    // already in memory; the new one takes effect on the next `dot` call.
-    await make("dot-bin");
-    await make("link");
-  } else {
-    warn(`Skipping: you have local changes in ${DOTFILES_DIR}`);
-  }
+  const steps: [string, () => Promise<void>][] = [
+    [
+      "Updating dotfiles...",
+      async () => {
+        const clean =
+          (await succeeds(["git", "-C", DOTFILES_DIR, "diff", "--quiet"])) &&
+          (await succeeds(["git", "-C", DOTFILES_DIR, "diff", "--cached", "--quiet"]));
+        if (clean) {
+          await run(["git", "-C", DOTFILES_DIR, "pull"]);
+          // Rebuilds only when src/ changed. The rest of this run still uses the binary
+          // already in memory; the new one takes effect on the next `dot` call.
+          await make("dot-bin");
+          await make("link");
+        } else {
+          warn(`Skipping: you have local changes in ${DOTFILES_DIR}`);
+        }
+      },
+    ],
+    [
+      "Updating Homebrew...",
+      async () => {
+        // Self-updating casks (Slack) leave their app root-owned, so upgrading them needs
+        // sudo. Without a cached credential brew's prompt fails mid-upgrade and strands a
+        // backup in the Caskroom that breaks every later upgrade of that cask.
+        if (!(await succeeds(["sudo", "-n", "true"])) && process.stdin.isTTY) {
+          await run(["sudo", "-v"]);
+        }
+        setInterval(() => void succeeds(["sudo", "-n", "true"]), 60_000).unref();
+        await run(["brew", "update"]);
+        // Reclaim root-owned apps and restore missing artifacts first, or the upgrade
+        // trips over them.
+        await casks.repair();
+        // Homebrew 7 upgrades auto_updates casks by default, judging them from its receipt
+        // rather than the app on disk, so it can install an older release over an app that
+        // updated itself. Leave those to upgradeSelfUpdating, which checks the app first.
+        await run(["env", "HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS=1", "brew", "upgrade"]);
+        await casks.upgradeSelfUpdating();
+      },
+    ],
+    [
+      "Updating Mac App Store apps...",
+      async () => {
+        if (has("mas")) {
+          await run(["mas", "upgrade"]);
+        } else {
+          note("mas not installed, skipping.");
+        }
+      },
+    ],
+    [
+      "Updating Oh My Zsh...",
+      async () => {
+        await run([`${process.env.ZSH ?? `${HOME}/.oh-my-zsh`}/tools/upgrade.sh`]);
+      },
+    ],
+    [
+      "Updating VS Code extensions...",
+      () => updateEach(readLines(installFile("Codefile")), (ext) => ["code", "--install-extension", ext, "--force"]),
+    ],
+    [
+      "Updating global npm tools...",
+      () => updateEach(readLines(installFile("Npmfile")), (pkg) => ["npm", "install", "-g", pkg]),
+    ],
+    [
+      "Updating Claude Code plugins...",
+      async () => {
+        const plugins = readFields(installFile("Pluginfile")).map(([plugin = ""]) => plugin);
+        if (plugins.length === 0) {
+          note("No plugins in Pluginfile.");
+        } else {
+          await updateEach(plugins, (plugin) => ["claude", "plugin", "update", plugin]);
+        }
+      },
+    ],
+    [
+      "Updating Claude Code skills...",
+      async () => {
+        const skillSources = readLines(installFile("Skillfile"));
+        if (skillSources.length === 0) {
+          note("No skill sources in Skillfile.");
+        } else if (!has("npx")) {
+          warn("npx not found, skipping skills.");
+        } else {
+          await run(["npx", "--yes", "skills", "update", "-g"]);
+        }
+      },
+    ],
+  ];
 
-  step("[2/8] Updating Homebrew...");
-  // Self-updating casks (Slack) leave their app root-owned, so upgrading them needs
-  // sudo. Without a cached credential brew's prompt fails mid-upgrade and strands a
-  // backup in the Caskroom that breaks every later upgrade of that cask.
-  if (!(await succeeds(["sudo", "-n", "true"])) && process.stdin.isTTY) {
-    await run(["sudo", "-v"]);
-  }
-  setInterval(() => void succeeds(["sudo", "-n", "true"]), 60_000).unref();
-  await run(["brew", "update"]);
-  // Reclaim root-owned apps and restore missing artifacts first, or the upgrade
-  // trips over them.
-  await casks.repair();
-  // Homebrew 7 upgrades auto_updates casks by default, judging them from its receipt
-  // rather than the app on disk, so it can install an older release over an app that
-  // updated itself. Leave those to upgradeSelfUpdating, which checks the app first.
-  await run(["env", "HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS=1", "brew", "upgrade"]);
-  await casks.upgradeSelfUpdating();
-
-  step("[3/8] Updating Mac App Store apps...");
-  if (has("mas")) {
-    await run(["mas", "upgrade"]);
-  } else {
-    note("mas not installed, skipping.");
-  }
-
-  step("[4/8] Updating Oh My Zsh...");
-  await run([`${process.env.ZSH ?? `${HOME}/.oh-my-zsh`}/tools/upgrade.sh`]);
-
-  step("[5/8] Updating VS Code extensions...");
-  await updateEach(readLines(installFile("Codefile")), (ext) => ["code", "--install-extension", ext, "--force"]);
-
-  step("[6/8] Updating global npm tools...");
-  await updateEach(readLines(installFile("Npmfile")), (pkg) => ["npm", "install", "-g", pkg]);
-
-  step("[7/8] Updating Claude Code plugins...");
-  const plugins = readFields(installFile("Pluginfile")).map(([plugin = ""]) => plugin);
-  if (plugins.length === 0) {
-    note("No plugins in Pluginfile.");
-  } else {
-    await updateEach(plugins, (plugin) => ["claude", "plugin", "update", plugin]);
-  }
-
-  step("[8/8] Updating Claude Code skills...");
-  const skillSources = readLines(installFile("Skillfile"));
-  if (skillSources.length === 0) {
-    note("No skill sources in Skillfile.");
-  } else if (!has("npx")) {
-    warn("npx not found, skipping skills.");
-  } else {
-    await run(["npx", "--yes", "skills", "update", "-g"]);
+  for (const [i, [label, runStep]] of steps.entries()) {
+    step(`[${i + 1}/${steps.length}] ${label}`);
+    await runStep();
   }
 
   success("Done!");
