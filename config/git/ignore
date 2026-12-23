@@ -2,5 +2,9 @@
 .cursorignore
 .vscode/
 
+# Machine-local Claude Code files
+.claude/settings.local.json
+CLAUDE.local.md
+
 # Per-machine keep lists for `git tidy`
 .branchkeep
