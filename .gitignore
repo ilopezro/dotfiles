@@ -1,4 +1,5 @@
 /config/git/local
+/system/.exports
 /docs/.dot-health.rec
 /.build/
 /node_modules/

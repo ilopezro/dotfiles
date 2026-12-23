@@ -1,5 +1,5 @@
-import { existsSync, lstatSync, statSync } from "node:fs";
-import { basename, join } from "node:path";
+import { existsSync, lstatSync, readdirSync, statSync } from "node:fs";
+import { basename, dirname, join, relative } from "node:path";
 import * as casks from "@/commands/casks.ts";
 import * as defaults from "@/commands/defaults.ts";
 import { reportExtras as reportExtraPlugins } from "@/commands/plugins.ts";
@@ -25,6 +25,32 @@ const isDir = (path: string) => {
   }
 };
 
+// GNU Stow may fold a directory (symlinking ~/.config/ghostty itself instead of each
+// file inside it), so a stowed file is linked if it or any ancestor below stopDir is
+// a symlink and the target resolves.
+export function stowedStatus(target: string, stopDir: string): true | string {
+  let linked = false;
+  for (let cur = target; cur !== stopDir && cur !== dirname(cur); cur = dirname(cur)) {
+    if (isLink(cur)) {
+      linked = true;
+      break;
+    }
+  }
+  if (!linked) return "not linked";
+  return existsSync(target) ? true : "dangling link";
+}
+
+export function walkFiles(dir: string, base = dir): string[] {
+  const result: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === ".DS_Store") continue;
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) result.push(...walkFiles(full, base));
+    else result.push(relative(base, full));
+  }
+  return result.sort();
+}
+
 type Fix = { command: string; apply: () => Promise<boolean> };
 
 // Printed with -C so the command can be pasted from any directory.
@@ -35,11 +61,12 @@ const makeFix = (target: string): Fix => ({
 const CASKS_FIX: Fix = { command: "dot casks repair", apply: casks.repair };
 const DEFAULTS_FIX: Fix = { command: "dot defaults apply", apply: defaults.apply };
 
-// Installed by a Brewfile or Caskfile entry, except git, which comes with the Xcode Command Line Tools.
+// Installed by a Brewfile or Caskfile entry, except git (Xcode CLT) and safe-chain (installer script).
 const TOOL_FIXES: Record<string, Fix> = {
   brew: makeFix("brew"),
   git: { command: "xcode-select --install", apply: () => run(["xcode-select", "--install"]) },
   code: makeFix("cask-apps"),
+  "safe-chain": makeFix("safe-chain"),
 };
 
 export async function health({ fix = false } = {}): Promise<boolean> {
@@ -59,8 +86,12 @@ export async function health({ fix = false } = {}): Promise<boolean> {
     check(label, await spin(label, result), fix);
 
   section("Symlinks");
-  for (const file of [".zshrc", ".tool-versions", ".asdfrc", ".branchkeep"]) {
-    check(file, isLink(join(HOME, file)) || "not linked", makeFix("stow-runcom"));
+  for (const file of walkFiles(join(DOTFILES_DIR, "runcom"))) {
+    check(file, stowedStatus(join(HOME, file), HOME), makeFix("stow-runcom"));
+  }
+  const configDir = join(HOME, ".config");
+  for (const file of walkFiles(join(DOTFILES_DIR, "config"))) {
+    check(`.config/${file}`, stowedStatus(join(configDir, file), configDir), makeFix("stow-config"));
   }
   for (const [src = "", dest = ""] of readFields(installFile("Linkfile"))) {
     const target = expandHome(dest);
@@ -84,7 +115,7 @@ export async function health({ fix = false } = {}): Promise<boolean> {
 
   print();
   section("Tools");
-  for (const cmd of ["brew", "git", "stow", "asdf", "bun", "code", "mas"]) {
+  for (const cmd of ["brew", "git", "stow", "asdf", "bun", "code", "mas", "gh", "jq", "safe-chain"]) {
     check(cmd, has(cmd) || "not found", TOOL_FIXES[cmd] ?? makeFix("brew-packages"));
   }
 

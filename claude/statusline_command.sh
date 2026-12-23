@@ -3,14 +3,19 @@
 
 input=$(cat)
 
-used=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
-remaining=$(echo "$input" | jq -r '.context_window.remaining_percentage // empty')
-model=$(echo "$input" | jq -r '.model.display_name // empty')
-cost=$(echo "$input" | jq -r '.cost.total_cost_usd // empty')
-rate_5h=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
-rate_7d=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
-reset_5h=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
-reset_7d=$(echo "$input" | jq -r '.rate_limits.seven_day.resets_at // empty')
+IFS=$'\x1f' read -r used remaining model cost rate_5h rate_7d reset_5h reset_7d dir < <(
+  jq -r '[
+    (.context_window.used_percentage // ""),
+    (.context_window.remaining_percentage // ""),
+    (.model.display_name // ""),
+    (.cost.total_cost_usd // ""),
+    (.rate_limits.five_hour.used_percentage // ""),
+    (.rate_limits.seven_day.used_percentage // ""),
+    (.rate_limits.five_hour.resets_at // ""),
+    (.rate_limits.seven_day.resets_at // ""),
+    (.workspace.current_dir // .cwd // "")
+  ] | map(tostring) | join("\u001f")' <<< "$input"
+)
 
 # Colors (robbyrussell theme)
 GREEN='\033[1;32m'
@@ -76,7 +81,6 @@ if [ -n "$rate_7d" ]; then
 fi
 
 # Line 2's label is resolved up front so both lines pad to the same width and their first | lines up
-dir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // empty')
 [ -z "$dir" ] && dir="$PWD"
 rel=""
 if toplevel=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null); then
