@@ -2,6 +2,7 @@ import { existsSync, lstatSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import * as casks from "@/commands/casks.ts";
 import * as defaults from "@/commands/defaults.ts";
+import { reportExtras as reportExtraPlugins } from "@/commands/plugins.ts";
 import { error, fail, info, note, pass, print, section, step, success } from "@/lib/colors.ts";
 import { parseToolVersions, readFields, readLines, readText } from "@/lib/manifest.ts";
 import { DOTFILES_DIR, expandHome, HOME, installFile } from "@/lib/paths.ts";
@@ -145,6 +146,7 @@ export async function health({ fix = false } = {}): Promise<boolean> {
   for (const [plugin = ""] of readFields(installFile("Pluginfile"))) {
     check(plugin, plugins.some((line) => line.endsWith(`❯ ${plugin}`)) || "not installed", makeFix("claude-plugins"));
   }
+  await reportExtraPlugins();
 
   print();
   section("Claude Code skills");

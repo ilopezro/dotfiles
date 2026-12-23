@@ -8,6 +8,7 @@ _dot() {
     'health:Check symlinks, commit signing, required tools, cask apps, macOS defaults, login items, Claude Code, and asdf runtimes'
     'casks:Verify, repair, or prune Homebrew cask apps'
     'branches:Tidy local git branches, keeping the ones .branchkeep protects'
+    'plugins:Prune unused Claude Code plugins'
     'defaults:Check or apply macOS defaults from Defaultsfile'
     'clean:Clean up caches (brew, gem)'
     'edit:Open dotfiles in VS Code'
@@ -32,6 +33,17 @@ _dot() {
         _describe 'casks command' subcommands
       elif [[ "$words[3]" == prune ]]; then
         _values 'option' '--all[One prompt for every cask]'
+      fi
+      ;;
+    plugins)
+      if (( CURRENT == 3 )); then
+        subcommands=(
+          'prune:Uninstall plugins that are not in Pluginfile or enabled'
+          'help:Show plugins help'
+        )
+        _describe 'plugins command' subcommands
+      elif [[ "$words[3]" == prune ]]; then
+        _values 'option' '--all[One prompt for every plugin]'
       fi
       ;;
     branches)

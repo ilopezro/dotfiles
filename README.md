@@ -100,8 +100,9 @@ dot update
 ```sh
 dot install   # Install packages from Brewfile, Caskfile, Masfile, and Npmfile, login items, macOS defaults, MCP servers from Mcpfile, and plugins from Pluginfile (initial setup)
 dot update    # Update dotfiles (and rebuild dot), Homebrew packages, Oh My Zsh, VS Code extensions, npm tools, and Claude Code plugins
-dot health    # Check symlinks, commit signing, required tools, cask apps, macOS defaults, login items, Claude Code plugins, Claude Code skills, and asdf runtimes (--fix runs the fixes)
+dot health    # Check symlinks, commit signing, required tools, cask apps, macOS defaults, login items, Claude Code plugins (and unused ones), Claude Code skills, and asdf runtimes (--fix runs the fixes)
 dot casks     # check | repair | extras | prune [--all]: verify cask apps are really on disk, fix broken ones, or handle casks not in Caskfile
+dot plugins   # prune [--all]: uninstall Claude Code plugins that are not in Pluginfile or enabled in claude/settings.json
 dot defaults  # check | apply: report or fix drift from Defaultsfile
 dot branches  # setup | prune [-n] [--all]: choose which git branches stay, then delete the ones that are done (`git tidy`, `gtd`)
 dot clean     # Clean up caches (Homebrew, gem)
@@ -109,7 +110,7 @@ dot edit      # Open dotfiles in VS Code
 dot help      # Show available commands
 ```
 
-`dot casks`, `dot defaults`, and `dot branches` with no subcommand list their own subcommands; `--help` (or `dot help <command>`) works on any command.
+`dot casks`, `dot plugins`, `dot defaults`, and `dot branches` with no subcommand list their own subcommands; `--help` (or `dot help <command>`) works on any command.
 
 Output is colored when it goes to a terminal, using the standard ANSI colors so your terminal theme (Catppuccin in Ghostty) picks the shades and follows light/dark switches. Piped output is plain; set `NO_COLOR=1` to turn color off entirely.
 
@@ -143,7 +144,7 @@ make dot-bin      # Rebuild bin/dot
 bun install       # Once, for Biome, editor types, and the typechecker
 bun run check     # Lint (Biome), typecheck, and test together
 bun run fix       # Apply formatting, import sorting, and safe lint fixes
-bun test          # Unit tests (manifest parsing, cask artifacts, defaults, branches)
+bun test          # Unit tests (manifest parsing, cask artifacts, plugins, defaults, branches)
 bun run typecheck # tsc --noEmit
 ```
 
@@ -185,7 +186,7 @@ make demo               # Re-record docs/dot-health.gif (the README demo) with V
 - **asdf runtimes**: Edit `runcom/.tool-versions`, then run `make asdf-plugins`
 - **Global npm tools**: Add to `install/Npmfile`, then run `make npm-tools`. `install/Npmfile` is also linked to `~/.default-npm-packages`, so every Node version installed by `asdf install nodejs` gets these packages too
 - **Claude Code MCP servers**: Add a `name|command` line to `install/Mcpfile`, then run `make claude-mcp`
-- **Claude Code plugins**: Add a `plugin@marketplace|source` line to `install/Pluginfile`, then run `make claude-plugins`
+- **Claude Code plugins**: Add a `plugin@marketplace|source` line to `install/Pluginfile`, then run `make claude-plugins`. Removing a line does not uninstall the plugin: `dot health` warns about installed plugins that are neither in `install/Pluginfile` nor enabled, and `dot plugins prune` uninstalls them, asking about each, along with any marketplace nothing else uses
 - **Claude Code skills** (third-party skill packages, installed via the [`skills` CLI](https://www.npmjs.com/package/skills)): Add a GitHub `owner/repo` line to `install/Skillfile`, then run `make claude-skills`. A source can install multiple skills at once — run `npx skills add -g -s '*' -l <source>` first to see what it would install. To pull updates for already-installed skills, run `npx skills update -g`
 - **Login items** (apps that open at login): Add the app's full `.app` path to `install/Loginfile`, then run `make login-items`. Items are added via System Events (login items live in the Background Task Management database, which `defaults` can't write), so the first run prompts once for Automation permission. Apps not yet installed are skipped; `dot health` checks each entry
 - **macOS defaults** (Dock, Finder, and other `defaults`-backed settings): Add a `domain|key|type|value|restart` line to `install/Defaultsfile` (e.g. `com.apple.dock|autohide|bool|true|Dock`), then run `make macos-defaults`. Only values that differ are written, and the restart app (`-` for none) is only killed when something changed. `dot health` reports drift via `dot defaults check`

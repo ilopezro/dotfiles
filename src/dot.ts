@@ -3,6 +3,7 @@ import * as branches from "@/commands/branches.ts";
 import * as casks from "@/commands/casks.ts";
 import * as defaults from "@/commands/defaults.ts";
 import { health } from "@/commands/health.ts";
+import * as plugins from "@/commands/plugins.ts";
 import { clean, edit, install, update } from "@/commands/setup.ts";
 import { C, colorEnabled } from "@/lib/colors.ts";
 
@@ -45,7 +46,7 @@ program
 program
   .command("health")
   .description(
-    "Check symlinks, commit signing, required tools, cask apps (and casks not in Caskfile), macOS defaults, login items, Claude Code plugins, and asdf runtimes",
+    "Check symlinks, commit signing, required tools, cask apps (and casks not in Caskfile), macOS defaults, login items, Claude Code plugins (and unused ones), and asdf runtimes",
   )
   .option("--fix", "Run the fix for every failed check, then check again")
   .action(async ({ fix }: { fix?: boolean }) => setExit(await health({ fix: !!fix })));
@@ -65,6 +66,15 @@ caskCommands
   .description("Uninstall casks that are not in Caskfile, asking about each")
   .option("--all", "Ask once for the whole list")
   .action(async ({ all }: { all?: boolean }) => setExit(await casks.prune(!!all)));
+
+const pluginCommands = program.command("plugins").description("Prune unused Claude Code plugins");
+pluginCommands
+  .command("prune")
+  .description(
+    "Uninstall plugins that are not in Pluginfile or enabled, asking about each, and their unused marketplaces",
+  )
+  .option("--all", "Ask once for the whole list")
+  .action(async ({ all }: { all?: boolean }) => setExit(await plugins.prune(!!all)));
 
 const defaultsCommands = program.command("defaults").description("Check or apply macOS defaults from Defaultsfile");
 defaultsCommands
