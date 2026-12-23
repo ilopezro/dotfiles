@@ -54,10 +54,10 @@ export async function install() {
 }
 
 export async function update() {
-  const steps: [string, () => Promise<void>][] = [
-    [
-      "dotfiles",
-      async () => {
+  const steps: { name: string; run: () => Promise<void> }[] = [
+    {
+      name: "dotfiles",
+      run: async () => {
         const clean =
           (await succeeds(["git", "-C", DOTFILES_DIR, "diff", "--quiet"])) &&
           (await succeeds(["git", "-C", DOTFILES_DIR, "diff", "--cached", "--quiet"]));
@@ -71,10 +71,10 @@ export async function update() {
           warn(`Skipping: you have local changes in ${DOTFILES_DIR}`);
         }
       },
-    ],
-    [
-      "Homebrew",
-      async () => {
+    },
+    {
+      name: "Homebrew",
+      run: async () => {
         // Self-updating casks (Slack) leave their app root-owned, so upgrading them needs
         // sudo. Without a cached credential brew's prompt fails mid-upgrade and strands a
         // backup in the Caskroom that breaks every later upgrade of that cask.
@@ -92,31 +92,35 @@ export async function update() {
         await run(["env", "HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS=1", "brew", "upgrade"]);
         await casks.upgradeSelfUpdating();
       },
-    ],
-    [
-      "Mac App Store apps",
-      async () => {
+    },
+    {
+      name: "Mac App Store apps",
+      run: async () => {
         if (has("mas")) {
           await run(["mas", "upgrade"]);
         } else {
           note("mas not installed, skipping.");
         }
       },
-    ],
-    [
-      "Oh My Zsh",
-      async () => {
+    },
+    {
+      name: "Oh My Zsh",
+      run: async () => {
         await run([`${process.env.ZSH ?? `${HOME}/.oh-my-zsh`}/tools/upgrade.sh`]);
       },
-    ],
-    [
-      "VS Code extensions",
-      () => updateEach(readLines(installFile("Codefile")), (ext) => ["code", "--install-extension", ext, "--force"]),
-    ],
-    ["global npm tools", () => updateEach(readLines(installFile("Npmfile")), (pkg) => ["npm", "install", "-g", pkg])],
-    [
-      "Claude Code plugins",
-      async () => {
+    },
+    {
+      name: "VS Code extensions",
+      run: () =>
+        updateEach(readLines(installFile("Codefile")), (ext) => ["code", "--install-extension", ext, "--force"]),
+    },
+    {
+      name: "global npm tools",
+      run: () => updateEach(readLines(installFile("Npmfile")), (pkg) => ["npm", "install", "-g", pkg]),
+    },
+    {
+      name: "Claude Code plugins",
+      run: async () => {
         const plugins = readFields(installFile("Pluginfile")).map(([plugin = ""]) => plugin);
         if (plugins.length === 0) {
           note("No plugins in Pluginfile.");
@@ -124,10 +128,10 @@ export async function update() {
           await updateEach(plugins, (plugin) => ["claude", "plugin", "update", plugin]);
         }
       },
-    ],
-    [
-      "Claude Code skills",
-      async () => {
+    },
+    {
+      name: "Claude Code skills",
+      run: async () => {
         const skillSources = readLines(installFile("Skillfile"));
         if (skillSources.length === 0) {
           note("No skill sources in Skillfile.");
@@ -137,12 +141,12 @@ export async function update() {
           await run(["npx", "--yes", "skills", "update", "-g"]);
         }
       },
-    ],
+    },
   ];
 
-  for (const [i, [name, runStep]] of steps.entries()) {
-    step(`[${i + 1}/${steps.length}] Updating ${name}...`);
-    await runStep();
+  for (const [i, item] of steps.entries()) {
+    step(`[${i + 1}/${steps.length}] Updating ${item.name}...`);
+    await item.run();
   }
 
   success("Done!");
