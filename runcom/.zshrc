@@ -19,6 +19,7 @@ fpath=(
   "$HOME/dotfiles/completions"
   ${HOMEBREW_PREFIX:+"$HOMEBREW_PREFIX/share/zsh/site-functions"}
   "${ASDF_DATA_DIR:-$HOME/.asdf}/completions"
+  "$HOME/.local/share/zsh/site-functions"
   $fpath
 )
 
