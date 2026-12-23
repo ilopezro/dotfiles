@@ -56,7 +56,7 @@ export async function install() {
 export async function update() {
   const steps: [string, () => Promise<void>][] = [
     [
-      "Updating dotfiles...",
+      "dotfiles",
       async () => {
         const clean =
           (await succeeds(["git", "-C", DOTFILES_DIR, "diff", "--quiet"])) &&
@@ -73,7 +73,7 @@ export async function update() {
       },
     ],
     [
-      "Updating Homebrew...",
+      "Homebrew",
       async () => {
         // Self-updating casks (Slack) leave their app root-owned, so upgrading them needs
         // sudo. Without a cached credential brew's prompt fails mid-upgrade and strands a
@@ -94,7 +94,7 @@ export async function update() {
       },
     ],
     [
-      "Updating Mac App Store apps...",
+      "Mac App Store apps",
       async () => {
         if (has("mas")) {
           await run(["mas", "upgrade"]);
@@ -104,21 +104,18 @@ export async function update() {
       },
     ],
     [
-      "Updating Oh My Zsh...",
+      "Oh My Zsh",
       async () => {
         await run([`${process.env.ZSH ?? `${HOME}/.oh-my-zsh`}/tools/upgrade.sh`]);
       },
     ],
     [
-      "Updating VS Code extensions...",
+      "VS Code extensions",
       () => updateEach(readLines(installFile("Codefile")), (ext) => ["code", "--install-extension", ext, "--force"]),
     ],
+    ["global npm tools", () => updateEach(readLines(installFile("Npmfile")), (pkg) => ["npm", "install", "-g", pkg])],
     [
-      "Updating global npm tools...",
-      () => updateEach(readLines(installFile("Npmfile")), (pkg) => ["npm", "install", "-g", pkg]),
-    ],
-    [
-      "Updating Claude Code plugins...",
+      "Claude Code plugins",
       async () => {
         const plugins = readFields(installFile("Pluginfile")).map(([plugin = ""]) => plugin);
         if (plugins.length === 0) {
@@ -129,7 +126,7 @@ export async function update() {
       },
     ],
     [
-      "Updating Claude Code skills...",
+      "Claude Code skills",
       async () => {
         const skillSources = readLines(installFile("Skillfile"));
         if (skillSources.length === 0) {
@@ -143,8 +140,8 @@ export async function update() {
     ],
   ];
 
-  for (const [i, [label, runStep]] of steps.entries()) {
-    step(`[${i + 1}/${steps.length}] ${label}`);
+  for (const [i, [name, runStep]] of steps.entries()) {
+    step(`[${i + 1}/${steps.length}] Updating ${name}...`);
     await runStep();
   }
 
