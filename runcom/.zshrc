@@ -1,5 +1,7 @@
-# PATH must be set before OMZ initializes plugins (e.g. asdf) and before fpath uses HOMEBREW_PREFIX
-[ -f "$HOME/dotfiles/system/.path" ] && source "$HOME/dotfiles/system/.path"
+# .env and .path must load before OMZ initializes plugins (e.g. asdf) and before fpath uses HOMEBREW_PREFIX/ASDF_DATA_DIR
+for DOTFILE in "$HOME/dotfiles/system/.env" "$HOME/dotfiles/system/.path"; do
+  [ -f "$DOTFILE" ] && source "$DOTFILE"
+done
 
 # Path to your Oh My Zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
@@ -32,9 +34,9 @@ zstyle ':completion:*:*:make:*' tag-order 'targets'
 zstyle ':completion:*:make:*:targets' call-command true
 zstyle ':completion:*:*:make:*:targets' ignored-patterns '*/*' '.*'
 
-# Source remaining dotfiles system config (.path was already sourced above)
+# Source remaining dotfiles system config (.env and .path were already sourced above)
 for DOTFILE in "$HOME/dotfiles/system"/.*; do
-  [[ "${DOTFILE:t}" == ".path" ]] && continue
+  [[ "${DOTFILE:t}" == ".env" || "${DOTFILE:t}" == ".path" ]] && continue
   [ -f "$DOTFILE" ] && source "$DOTFILE"
 done
 
