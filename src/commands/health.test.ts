@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { stowedStatus, walkFiles } from "@/commands/health.ts";
+import { stowedStatus, walkFiles } from "@/commands/health";
 
 test("stowedStatus accepts direct symlinks and Stow-folded parent directories", () => {
   const dir = mkdtempSync(join(tmpdir(), "dot-health-"));

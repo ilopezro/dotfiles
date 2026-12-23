@@ -1,11 +1,11 @@
 import { Command } from "commander";
-import * as branches from "@/commands/branches.ts";
-import * as casks from "@/commands/casks.ts";
-import * as defaults from "@/commands/defaults.ts";
-import { health } from "@/commands/health.ts";
-import * as plugins from "@/commands/plugins.ts";
-import { clean, edit, install, update } from "@/commands/setup.ts";
-import { C, colorEnabled } from "@/lib/colors.ts";
+import * as branches from "@/commands/branches";
+import * as casks from "@/commands/casks";
+import * as defaults from "@/commands/defaults";
+import { health } from "@/commands/health";
+import * as plugins from "@/commands/plugins";
+import { clean, edit, install, update } from "@/commands/setup";
+import { C, colorEnabled } from "@/lib/colors";
 
 const setExit = (ok: boolean) => {
   process.exitCode = ok ? 0 : 1;
